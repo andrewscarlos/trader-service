@@ -1,0 +1,38 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Users {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  salt         String
+  telegramId   String?  @unique
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+
+model Symbols {
+  symbol          String  @id @db.VarChar(20)
+  base            String  @db.VarChar(20)
+  quote           String  @db.VarChar(20)
+  stepSize        String  @db.VarChar(20)
+  tickSize        String  @db.VarChar(20)
+  minNotional     String  @db.VarChar(20)
+  minLoteSize     String  @db.VarChar(20)
+  basePrecision   Int
+  quotePrecision  Int
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([base])
+  @@index([quote])
+}
