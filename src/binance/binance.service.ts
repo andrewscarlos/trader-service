@@ -11,6 +11,7 @@ const Binance = require('node-binance-api');
 export class BinanceService {
   private binance: any;
   private beholder: Beholder;
+
   constructor(private prisma: PrismaService) {
     this.binance = new Binance().options({
       APIKEY: process.env.API_KEY,
@@ -99,6 +100,10 @@ export class BinanceService {
     return info;
   }
 
+  getBalanceTicker() {
+    return this.binance.balance();
+  }
+
   tickerStream(callback: (market: any) => void): void {
     this.binance.websockets.prevDay(
       null,
@@ -106,6 +111,18 @@ export class BinanceService {
         callback(converted);
       },
       true,
+    );
+  }
+
+  userDataStream(balanceCallback, executionCallback) {
+    this.binance.websockets.userData(
+      () => {},
+      balanceCallback,
+      executionCallback,
+      (data) => {
+        this.binance.options.listenKey = data;
+      },
+      () => {},
     );
   }
 }

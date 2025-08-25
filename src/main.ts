@@ -13,7 +13,7 @@ async function bootstrap() {
       transform: true,
     }),
   );
-  // app.enableCors({ origin: ["http://localhost:3000"], credentials: false });
+  app.enableCors({ origin: ["http://localhost:3000"], credentials: false });
   // app.use(helmet());
   app.useWebSocketAdapter(new WsAdapter(app));
   app.enableShutdownHooks();

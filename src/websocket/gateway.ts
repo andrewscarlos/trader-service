@@ -15,6 +15,14 @@ import type { Server, WebSocket } from 'ws';
 import type { IncomingMessage } from 'http';
 import { AuthService } from 'src/auth/auth.service';
 
+interface IStruct {
+  text: string;
+  type: 'success' | 'error';
+}
+
+export interface INotification {
+  notification: IStruct;
+}
 @WebSocketGateway({ path: '/ws', cors: true })
 export class AppGateway
   implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect
@@ -34,9 +42,14 @@ export class AppGateway
     server.on('error', (err) => {
       this.logger.error(`Server error: ${err.message}`, err.stack);
     });
-    setInterval(() => {
-      this.broadcast(`ping ${new Date().toISOString()}`);
-    }, 3000);
+    // setInterval(() => {
+    //   this.broadcast({
+    //     notification: {
+    //       type: 'success',
+    //       text: 'Order comprada',
+    //     },
+    //   });
+    // }, 3000);
   }
 
   async handleConnection(client: WebSocket, req: IncomingMessage) {
@@ -64,7 +77,7 @@ export class AppGateway
       client.on('message', (raw) => {
         const msg = raw.toString();
         this.logger.log(`Mensagem crua recebida: ${msg}`);
-        this.broadcast(msg);
+        // this.broadcast(msg);
       });
     } catch (err: any) {
       this.logger.warn(`Token inválido: ${err?.message}`);
@@ -88,15 +101,15 @@ export class AppGateway
       return;
     }
     this.logger.log(`Mensagem de ${user.email}: ${JSON.stringify(payload)}`);
-    this.broadcast(`Broadcast: ${JSON.stringify(payload)}`);
+    // this.broadcast(`Broadcast: ${JSON.stringify(payload)}`);
     return payload;
   }
 
-  private broadcast(message: string) {
+  public broadcast(message: INotification) {
     if (!this.server) return;
     this.server.clients.forEach((client) => {
       if (client.readyState === client.OPEN) {
-        client.send(message);
+        client.send(JSON.stringify(message));
       }
     });
     this.logger.log(`Broadcast enviado: ${message}`);

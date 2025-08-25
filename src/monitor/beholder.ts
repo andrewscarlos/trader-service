@@ -129,19 +129,25 @@ export class Beholder {
     symbol: string,
     index: string,
     interval,
-    value: ITicker,
+    value: ITicker | string,
     executeAutomation = true,
   ) {
     if (!value) {
       return false;
     }
-    if (value.toJson) {
-      value = value.toJson();
-    }
+
+    // if (value.toJson) {
+    //   value = value.toJson();
+    // }
     if (index === 'TICKER') {
-      return this.updateTickerMemory(symbol, index, value, executeAutomation);
+      return this.updateTickerMemory(
+        symbol,
+        index,
+        value as ITicker,
+        executeAutomation,
+      );
     }
-    const adaptedTicker = this.adapterTicker(value);
+    const adaptedTicker = this.adapterTicker(value as ITicker);
     const memory: IMemory = {
       current: adaptedTicker,
       previous: adaptedTicker,
