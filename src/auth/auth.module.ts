@@ -7,7 +7,7 @@ import { JwtStrategy } from './strategies/jwt.strategy';
 
 @Module({
   imports: [
-    PassportModule.register({ defaultStrategy: 'jwt' }), // 👈 registra a estratégia
+    PassportModule.register({ defaultStrategy: 'jwt' }), 
     JwtModule.register({
       secret: process.env.JWT_SECRET,
       signOptions: { expiresIn: process.env.JWT_EXPIRES_IN || '1h' },
@@ -17,8 +17,8 @@ import { JwtStrategy } from './strategies/jwt.strategy';
   providers: [AuthService, JwtStrategy],
   exports: [
     AuthService,
-    PassportModule, // 👈 exporta para outros módulos enxergarem a estratégia
-    JwtModule, // 👈 exporta também se precisar assinar tokens fora
+    PassportModule, 
+    JwtModule, 
   ],
 })
 export class AuthModule {}
